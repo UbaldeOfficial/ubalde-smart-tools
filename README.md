@@ -66,6 +66,7 @@ The project already includes `buildozer.spec` with these required settings:
 requirements = python3,kivy,pyjnius,pyzbar,opencv,requests,plyer
 android.permissions = CAMERA,INTERNET
 android.archs = arm64-v8a
+android.api = 33
 ```
 
 Build the debug APK:
