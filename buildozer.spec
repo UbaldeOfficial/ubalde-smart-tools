@@ -14,9 +14,7 @@ requirements = python3,kivy,pyjnius,pyzbar,opencv,requests,plyer
 android.permissions = CAMERA,INTERNET
 android.archs = arm64-v8a
 
-# These three lines are the FIX for the GitHub Action error:
-android.api = 33
-android.sdk = 30
+# Keep only this line, remove android.sdk = 30
 android.build_tools_version = 30.0.3
 
 android.minapi = 21
