@@ -33,12 +33,11 @@ jobs:
         TOOLS_TMP="$(mktemp -d)"
         trap 'rm -rf "$TOOLS_TMP"' EXIT
 
-        mkdir -p "$SDK_ROOT/cmdline-tools/latest" "$SDK_ROOT/tools"
+        mkdir -p "$SDK_ROOT/tools"
         wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
           -O "$TOOLS_TMP/commandlinetools.zip"
         unzip -q "$TOOLS_TMP/commandlinetools.zip" -d "$TOOLS_TMP"
-        mv "$TOOLS_TMP/cmdline-tools/"* "$SDK_ROOT/cmdline-tools/latest/"
-        ln -s "$SDK_ROOT/cmdline-tools/latest/bin" "$SDK_ROOT/tools/bin"
+        mv "$TOOLS_TMP/cmdline-tools/"* "$SDK_ROOT/tools/"
 
         SDKMANAGER="$SDK_ROOT/tools/bin/sdkmanager"
         set +o pipefail
