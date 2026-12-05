@@ -1,29 +1,59 @@
-[app]
+name: Build Android APK
 
-title = Ubalde Smart Tools
-package.name = ubalde_smart_tools
-package.domain = org.ubalde
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
 
-source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
-source.exclude_dirs = .venv311,.git,__pycache__,bin
-source.exclude_patterns = *.pyc,*.pyo
+jobs:
+  build:
+    runs-on: ubuntu-22.04
 
-version = 0.1
-requirements = python3,kivy,pyjnius,pyzbar,opencv,requests,plyer
-android.permissions = CAMERA,INTERNET
-android.archs = arm64-v8a
+    steps:
+    - uses: actions/checkout@v4
 
-# Keep only this line, remove android.sdk = 30
-android.build_tools_version = 30.0.3
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
 
-android.minapi = 21
-android.ndk_api = 21
-android.accept_sdk_license = True
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev libltdl-dev
 
-orientation = portrait
-fullscreen = 0
+    - name: Install Buildozer
+      run: |
+        python -m pip install --upgrade pip
+        pip install buildozer cython==0.29.36
 
-[buildozer]
-log_level = 2
-warn_on_root = 1
+    # THIS IS THE FINAL FIX: Manually install the correct build-tools
+    - name: Manually Install Android Build-Tools
+      run: |
+        # Create the directory Buildozer expects
+        mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
+        
+        # Download the command line tools
+        wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+        unzip -q commandlinetools-linux-11076708_latest.zip -d ~/.buildozer/android/platform/android-sdk/
+        
+        # Move to the correct 'tools' folder structure
+        mv ~/.buildozer/android/platform/android-sdk/cmdline-tools/* ~/.buildozer/android/platform/android-sdk/tools/
+        
+        # Accept licenses silently
+        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --licenses || true
+        
+        # Force install the exact stable build-tools version
+        yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;30.0.3" || true
+
+    - name: Build with Buildozer
+      run: |
+        # Clean any previous cache to ensure it uses our manual SDK
+        buildozer android clean || true
+        buildozer -v android debug
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: UbaldeSmartTools-APK
+        path: bin/*.apk
