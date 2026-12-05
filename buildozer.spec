@@ -13,7 +13,10 @@ version = 0.1
 requirements = python3,kivy,pyjnius,pyzbar,opencv,requests,plyer
 android.permissions = CAMERA,INTERNET
 android.archs = arm64-v8a
-android.api = 33
+
+# Updated to stable modern version
+android.build_tools_version = 34.0.0
+
 android.minapi = 21
 android.ndk_api = 21
 android.accept_sdk_license = True

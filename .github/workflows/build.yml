@@ -22,33 +22,20 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev libltdl-dev
 
+    - name: Set Java 17 as default
+      run: |
+        sudo update-alternatives --set java /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+        export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
     - name: Install Buildozer
       run: |
         python -m pip install --upgrade pip
         pip install buildozer cython==0.29.36
 
-    - name: Install stable Android SDK packages
-      run: |
-        SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-        TOOLS_TMP="$(mktemp -d)"
-        trap 'rm -rf "$TOOLS_TMP"' EXIT
-
-        mkdir -p "$SDK_ROOT/tools"
-        wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
-          -O "$TOOLS_TMP/commandlinetools.zip"
-        unzip -q "$TOOLS_TMP/commandlinetools.zip" -d "$TOOLS_TMP"
-        mv "$TOOLS_TMP/cmdline-tools/"* "$SDK_ROOT/tools/"
-
-        SDKMANAGER="$SDK_ROOT/tools/bin/sdkmanager"
-        set +o pipefail
-        yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
-        set -o pipefail
-        "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
-          "platform-tools" "platforms;android-33" "build-tools;35.0.0"
-
     - name: Build with Buildozer
       run: |
-        sed -i '/^\[buildozer\]/i android.skip_update = True' buildozer.spec
+        # Make sure Buildozer uses Java 17
+        export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
         buildozer -v android debug
 
     - name: Upload APK
